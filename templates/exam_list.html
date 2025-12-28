@@ -1,0 +1,176 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ subject.name }} Exams |LMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+   
+    :root {
+        --primary: #2a69a9;
+        --accent: #f39c12;
+        --success: #28a745;
+        --bg: #f4f7f6;
+    }
+
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background-color: var(--bg);
+        margin: 0;
+        padding: 0;
+    }
+
+    /* --- Breadcrumbs/Header --- */
+    .page-header {
+        background: white;
+        padding: 30px 15px;
+        border-bottom: 1px solid #ddd;
+        text-align: center;
+    }
+
+    .back-link {
+        text-decoration: none;
+        color: var(--primary);
+        font-weight: bold;
+        display: inline-block;
+        margin-bottom: 10px;
+        font-size: 0.9rem;
+    }
+
+    .container {
+        max-width: 900px;
+        margin: 20px auto;
+        padding: 0 15px;
+    }
+
+    /* --- Responsive Exam Item Card --- */
+    .exam-card {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 15px;
+        display: flex;
+        flex-direction: row; /* Default side-by-side */
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        border-left: 6px solid var(--primary);
+        transition: 0.3s;
+        gap: 20px;
+    }
+
+    .exam-info {
+        flex: 1; /* Takes up remaining space */
+    }
+
+    .exam-info h3 {
+        margin: 0 0 8px 0;
+        color: #222;
+        font-size: 1.2rem;
+    }
+
+    .exam-meta {
+        font-size: 0.85rem;
+        color: #666;
+        display: flex;
+        flex-wrap: wrap; /* Allows icons to wrap on narrow screens */
+        gap: 15px;
+    }
+
+    .exam-meta i {
+        color: var(--primary);
+        margin-right: 5px;
+    }
+
+    .btn-start, .locked-badge {
+        white-space: nowrap; /* Prevents button text from wrapping */
+        text-align: center;
+        display: inline-block;
+    }
+
+    .btn-start {
+        background-color: var(--success);
+        color: white;
+        padding: 12px 20px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: bold;
+        transition: 0.3s;
+    }
+
+    /* --- Media Queries for Mobile --- */
+    @media (max-width: 600px) {
+        .exam-card {
+            flex-direction: column; /* Stack info and button vertically */
+            align-items: flex-start; /* Align button to the left */
+            padding: 15px;
+        }
+
+        .exam-action {
+            width: 100%; /* Make button full width on mobile */
+            margin-top: 10px;
+        }
+
+        .btn-start, .locked-badge {
+            width: 100%;
+            display: block;
+            box-sizing: border-box;
+        }
+        
+        .page-header h1 {
+            font-size: 1.5rem;
+        }
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 50px;
+        color: #999;
+    }
+
+    </style>
+</head>
+<body>
+
+    <header class="page-header">
+        <a href="{% url 'index' %}" class="back-link"><i class="fas fa-chevron-left"></i> Back to All Subjects</a>
+        <h1>{{ subject.name }} Assessments</h1>
+        <p>Select an available exam to begin your certification.</p>
+    </header>
+
+    <div class="container">
+        
+        {% for exam in exams %}
+        <div class="exam-card" {% if not exam.is_currently_available %}style="border-left-color: #ccc; opacity: 0.7;"{% endif %}>
+            <div class="exam-info">
+                <h3>{{ exam.title }}</h3>
+                <div class="exam-meta">
+                    <span><i class="far fa-clock"></i> {{ exam.duration_minutes }} Minutes</span>
+                    <span><i class="far fa-list-alt"></i> {{ exam.question_display_limit }} Questions</span>
+                </div>
+                <div style="margin-top: 10px; font-size: 0.8rem; color: #999;">
+                    Available from: {{ exam.start_date|date:"M d" }} to {{ exam.end_date|date:"M d, Y" }}
+                </div>
+            </div>
+
+            <div class="exam-action">
+                {% if exam.is_currently_available %}
+                    <a href="{% url 'take_exam' exam.id %}" class="btn-start">Start Exam</a>
+                {% else %}
+                    <span class="locked-badge"><i class="fas fa-lock"></i> Not Available</span>
+                {% endif %}
+            </div>
+        </div>
+        {% empty %}
+        <div class="empty-state">
+            <i class="fas fa-exclamation-circle fa-3x"></i>
+            <p>No exams have been scheduled for this subject yet. Please check back later.</p>
+        </div>
+        {% endfor %}
+
+    </div>
+
+</body>
+</html>

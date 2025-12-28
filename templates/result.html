@@ -1,0 +1,169 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Result | LMS</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2a69a9;
+            --success: #28a745;
+            --danger: #dc3545;
+            --bg: #f0f2f5;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            margin: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .result-card {
+            background: white;
+            max-width: 500px;
+            width: 90%;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        /* Score Circle Animation */
+        .score-container {
+            position: relative;
+            width: 180px;
+            height: 180px;
+            margin: 0 auto 25px;
+        }
+
+        .score-circle {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 10px solid #eee;
+            transition: 0.5s;
+        }
+
+        .pass-border { border-color: var(--success); color: var(--success); }
+        .fail-border { border-color: var(--danger); color: var(--danger); }
+
+        .score-value { font-size: 3rem; font-weight: 800; line-height: 1; }
+        .score-label { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 1px; }
+
+        /* Exam Details */
+        h1 { margin: 0; font-size: 1.5rem; color: #333; }
+        .exam-title { color: var(--primary); font-weight: 600; margin-bottom: 20px; }
+
+        /* Requirement 6: Exam ID Box */
+        .id-container {
+            background: #f8f9fa;
+            border: 2px dashed #d1d5db;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 30px 0;
+            position: relative;
+        }
+
+        .id-label { font-size: 0.8rem; color: #666; margin-bottom: 8px; display: block; }
+        .id-value { 
+            font-family: 'Courier New', monospace; 
+            font-weight: bold; 
+            color: #333; 
+            word-break: break-all;
+            font-size: 1.1rem;
+        }
+
+        .copy-btn {
+            background: none;
+            border: none;
+            color: var(--primary);
+            cursor: pointer;
+            font-size: 0.9rem;
+            margin-top: 10px;
+            transition: 0.2s;
+        }
+
+        .copy-btn:hover { text-decoration: underline; }
+
+        .actions { display: flex; gap: 10px; flex-direction: column; }
+        
+        .btn {
+            padding: 15px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .btn-home { background: var(--primary); color: white; }
+        .btn-home:hover { background: #1e4d7d; }
+        
+        .status-icon { font-size: 4rem; margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+    <div class="result-card">
+        {% if result.score >= 50 %}
+            <div class="status-icon" style="color: var(--success);"><i class="fas fa-trophy"></i></div>
+            <h1>Congratulations!</h1>
+            <div class="exam-title">{{ result.exam.title }} Passed</div>
+            <div class="score-container">
+                <div class="score-circle pass-border">
+                    <span class="score-value">{{ result.score|stringformat:"d" }}%</span>
+                    <span class="score-label">Score</span>
+                </div>
+            </div>
+        {% else %}
+            <div class="status-icon" style="color: var(--danger);"><i class="fas fa-redo"></i></div>
+            <h1>Keep Practicing</h1>
+            <div class="exam-title">{{ result.exam.title }} Not Cleared</div>
+            <div class="score-container">
+                <div class="score-circle fail-border">
+                    <span class="score-value">{{ result.score|stringformat:"d" }}%</span>
+                    <span class="score-label">Score</span>
+                </div>
+            </div>
+        {% endif %}
+
+        <p style="color: #666; font-size: 0.9rem;">Exam submitted on {{ result.completed_at|date:"F d, Y @ H:i" }}</p>
+
+        <div class="id-container">
+            <span class="id-label">UNIQUE EXAM ID (Keep this for your records)</span>
+            <div class="id-value" id="examUuid">{{ result.result_uuid }}</div>
+            <button class="copy-btn" onclick="copyId()">
+                <i class="far fa-copy"></i> Copy Exam ID
+            </button>
+        </div>
+
+        <div class="actions">
+            <a href="{% url 'index' %}" class="btn btn-home">Return to Dashboard</a>
+        </div>
+    </div>
+
+    <script>
+        function copyId() {
+            const uuidText = document.getElementById('examUuid').innerText;
+            navigator.clipboard.writeText(uuidText).then(() => {
+                const btn = document.querySelector('.copy-btn');
+                btn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+                btn.style.color = 'var(--success)';
+                setTimeout(() => {
+                    btn.innerHTML = '<i class="far fa-copy"></i> Copy Exam ID';
+                    btn.style.color = 'var(--primary)';
+                }, 2000);
+            });
+        }
+    </script>
+</body>
+</html>

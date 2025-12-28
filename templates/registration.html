@@ -1,0 +1,170 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register | LMS</title>
+    
+    <style>
+        /* Global Styles & Body Background (Inherited from previous steps) */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            color: #333;
+            line-height: 1.6;
+            background-color: #f4f7f6; /* A clean, light background */
+            display: flex; /* Enable flexbox for centering */
+            justify-content: center; /* Center horizontally */
+            align-items: center; /* Center vertically (if screen height allows) */
+            min-height: 100vh; /* Ensure body takes full viewport height */
+        }
+        
+        /* 1. Registration Card Container */
+        .register-container {
+            width: 100%;
+            max-width: 450px;
+            padding: 40px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
+            margin: 20px; /* Add margin for spacing on small screens */
+        }
+
+        /* 2. Heading Style */
+        .register-container h2 {
+            text-align: center;
+            color: #007bff; /* Forkfolio Primary Blue */
+            margin-bottom: 30px;
+            font-size: 1.8em;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 10px;
+        }
+
+        /* 3. Error Message */
+        .error-message {
+            color: #dc3545; /* Red error color */
+            background-color: #f8d7da;
+            border: 1px solid #f5c6cb;
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+            text-align: center;
+        }
+        
+        /* 4. Form Layout and Inputs */
+        form {
+            display: grid;
+            /* Create two columns: one for label, one for input/field */
+            grid-template-columns: 1fr 2fr; 
+            gap: 15px; /* Spacing between form rows */
+            align-items: center;
+        }
+
+        label {
+            font-weight: 600;
+            color: #495057;
+            text-align: right; /* Align labels to the right */
+            padding-right: 15px;
+        }
+
+        input[type="text"],
+        input[type="email"],
+        input[type="number"],
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ced4da;
+            border-radius: 6px;
+            box-sizing: border-box; /* Include padding/border in element's total width/height */
+            transition: border-color 0.3s, box-shadow 0.3s;
+        }
+
+        input[type="text"]:focus,
+        input[type="email"]:focus,
+        input[type="number"]:focus,
+        input[type="password"]:focus {
+            border-color: #007bff;
+            outline: none;
+            box-shadow: 0 0 5px rgba(0, 123, 255, 0.25);
+        }
+        
+        /* 5. Submit Button Styling */
+        input[type="submit"] {
+            /* Span the button across both columns */
+            grid-column: 1 / span 2; 
+            background-color: #28a745; /* Green Success Color */
+            color: white;
+            padding: 12px;
+            border: none;
+            border-radius: 50px; /* Pill shape */
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1em;
+            margin-top: 20px;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+
+        input[type="submit"]:hover {
+            background-color: #218838;
+            transform: translateY(-2px);
+        }
+
+        /* Optional: Link to login page */
+        .login-link {
+            text-align: center;
+            grid-column: 1 / span 2;
+            margin-top: 15px;
+            font-size: 0.9em;
+        }
+        .login-link a {
+            color: #007bff;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .login-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="register-container">
+        <h2>Register New User</h2>
+        
+        {% if error %} 
+            <div class="error-message">{{error}}</div>
+        {% endif %}
+
+        <form action="{% url 'register' %}" method="post">
+            {% csrf_token %}
+            
+            <label for="first_name">First Name:</label>
+            <input type="text" id="first_name" name="f_name" required>
+
+            <label for="last_name">Last Name:</label>
+            <input type="text" id="last_name" name="l_name" required>
+
+            <label for="email">Email:</label>
+            <input type="email" id="mail" name="email" required>
+
+            <label for="phone">Phone:</label>
+            <input type="number" id="phone" name="phone">
+
+            <label for="username">Username:</label>
+            <input type="text" id="username_input" name="username" required>
+
+            <label for="password">Password:</label>
+            <input type="password" id="pass" name="password" required>
+
+            <input type="submit" value="Register Account">
+            
+            <div class="login-link">
+                Already have an account? <a href="{% url 'login' %}">Log In Here</a>
+            </div>
+
+        </form>
+    </div>
+    
+</body>
+</html>
